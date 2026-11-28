@@ -1,5 +1,9 @@
 import { pool } from "../../db";
-import type { ICreateEventDBPayload } from "./event.interface";
+import { AppError } from "../../utils/appError";
+import type {
+  ICreateEventDBPayload,
+  IUpdateEventPayload,
+} from "./event.interface";
 
 // Check organizer exists
 const findOrganizerById = async (organizer_id: number) => {
@@ -99,9 +103,99 @@ const getSingleEventFromDB = async (id: number) => {
   return result.rows[0] || null;
 };
 
+const updateEventIntoDB = async (
+  id: number,
+  organizerId: number,
+  payload: IUpdateEventPayload,
+) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // Step 1: Find event and lock the row
+    const eventResult = await client.query(
+      `SELECT * FROM events WHERE id = $1 FOR UPDATE`,
+      [id],
+    );
+
+    if (eventResult.rows.length === 0) {
+      throw new AppError(404, "Event not found");
+    }
+
+    const event = eventResult.rows[0];
+
+    // Step 2: Check event ownership
+    if (event.organizer_id !== organizerId) {
+      throw new AppError(403, "You cannot update this event");
+    }
+
+    // Step 3: Check confirmed bookings
+    let availableSeats = event.available_seats;
+
+    if (payload.total_seats !== undefined) {
+      const bookingResult = await client.query(
+        `SELECT COUNT(*)::int AS confirmed_count
+         FROM bookings
+         WHERE event_id = $1 AND status = 'confirmed'`,
+        [id],
+      );
+
+      const confirmedBookings = bookingResult.rows[0].confirmed_count;
+
+      if (payload.total_seats < confirmedBookings) {
+        throw new AppError(
+          400,
+          "Total seats cannot be less than confirmed bookings",
+        );
+      }
+
+      availableSeats = payload.total_seats - confirmedBookings;
+    }
+
+    // Step 4: Prepare update fields
+    const updatePayload = { ...payload };
+
+    if (payload.total_seats !== undefined) {
+      Object.assign(updatePayload, {
+        available_seats: availableSeats,
+      });
+    }
+
+    const entries = Object.entries(updatePayload);
+
+    const setQuery = entries
+      .map(([key], index) => `${key} = $${index + 1}`)
+      .join(", ");
+
+    const values = entries.map(([, value]) => value);
+
+    values.push(id);
+
+    // Step 5: Update event
+    const updateResult = await client.query(
+      `UPDATE events
+       SET ${setQuery}, updated_at = NOW()
+       WHERE id = $${values.length}
+       RETURNING *`,
+      values,
+    );
+
+    await client.query("COMMIT");
+
+    return updateResult.rows[0];
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
 export const eventRepository = {
   findOrganizerById,
   createEventIntoDB,
   getAllEventFromDB,
   getSingleEventFromDB,
+  updateEventIntoDB,
 };

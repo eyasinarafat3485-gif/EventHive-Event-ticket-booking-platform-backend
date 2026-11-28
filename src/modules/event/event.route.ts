@@ -5,17 +5,16 @@ import { authorize } from "../../middleware/authorize.middleware";
 
 const router = Router();
 
-// Only authenticated organizers can create events
-router.post(
-  "/",
-  authenticate,
-  authorize("organizer"),
-  eventController.createEvent
-);
+// create events 
+router.post("/",authenticate, authorize("organizer"),eventController.createEvent);
 
-// Public route
+// get all events route
 router.get("/", eventController.getAllEvents);
+
 // Single events get
 router.get("/:id", eventController.getSingleEvents);
+
+// single events update patch 
+router.patch("/:id",authenticate,authorize("organizer"),eventController.updateEvent,);
 
 export const eventRoute = router;

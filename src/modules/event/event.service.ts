@@ -1,20 +1,16 @@
 import { AppError } from "../../utils/appError";
-import type { ICreateEventPayload } from "./event.interface";
+import type {
+  ICreateEventPayload,
+  IUpdateEventPayload,
+} from "./event.interface";
 import { eventRepository } from "./event.repository";
 
 const createEventIntoDB = async (
   payload: ICreateEventPayload,
-  organizerId: number
+  organizerId: number,
 ) => {
-  const {
-    total_seats,
-    price,
-    date,
-    title,
-    description,
-    category,
-    location,
-  } = payload;
+  const { total_seats, price, date, title, description, category, location } =
+    payload;
 
   // 1. Required fields validation
   if (
@@ -90,8 +86,63 @@ const getSingleEventFromDB = async (id: number) => {
   return result;
 };
 
+const updateEventIntoDB = async (
+  id: number,
+  organizerId: number,
+  payload: IUpdateEventPayload,
+) => {
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new AppError(400, "Invalid event ID");
+  }
+
+  const allowedFields = [
+    "title",
+    "description",
+    "category",
+    "date",
+    "location",
+    "total_seats",
+    "price",
+  ];
+
+  const fields = Object.keys(payload);
+
+  if (fields.length === 0) {
+    throw new AppError(400, "At least one field is required");
+  }
+
+  const invalidField = fields.some((field) => !allowedFields.includes(field));
+
+  if (invalidField) {
+    throw new AppError(400, "Invalid update field");
+  }
+
+  if (
+    payload.total_seats !== undefined &&
+    (!Number.isInteger(payload.total_seats) || payload.total_seats <= 0)
+  ) {
+    throw new AppError(400, "Total seats must be a positive integer");
+  }
+
+  if (
+    payload.price !== undefined &&
+    (!Number.isFinite(payload.price) || payload.price < 0)
+  ) {
+    throw new AppError(400, "Price cannot be negative");
+  }
+
+  const result = await eventRepository.updateEventIntoDB(
+    id,
+    organizerId,
+    payload,
+  );
+
+  return result;
+};
+
 export const eventService = {
   createEventIntoDB,
   getAllEventFromDB,
   getSingleEventFromDB,
+  updateEventIntoDB,
 };
