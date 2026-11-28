@@ -1,13 +1,13 @@
 import dotenv from "dotenv";
-import path from "path"
+import path from "path";
 
 dotenv.config({
-    path: path.join(process.cwd(), '.env')
-})
+  path: path.join(process.cwd(), ".env"),
+});
 
 const config = {
-    port : process.env.PORT,
-    connectio_string : process.env.DATABASE_URL as string,
+  port: Number(process.env.PORT) || 5000,
+  connection_string: process.env.DATABASE_URL as string,
 };
 
 export default config;

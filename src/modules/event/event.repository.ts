@@ -4,12 +4,8 @@ import type { ICreateEventDBPayload } from "./event.interface";
 // Check organizer exists
 const findOrganizerById = async (organizer_id: number) => {
   const result = await pool.query(
-    `
-      SELECT id
-      FROM users
-      WHERE id = $1
-    `,
-    [organizer_id],
+    `SELECT id, role FROM users WHERE id = $1 AND role = $2`,
+    [organizer_id, "organizer"],
   );
 
   return result.rows[0];
@@ -69,23 +65,14 @@ const getAllEventFromDB = async (search?: string) => {
 
   const values: string[] = [];
 
-//   if (search) {
-//     query += `
-//       WHERE title ILIKE $1
-//       OR description ILIKE $1
-//     `;
-
-//     values.push(`%${search}%`);
-//   }
-
-if (search?.trim()) {
-  query += `
+  if (search?.trim()) {
+    query += `
     WHERE title ILIKE $1
     OR description ILIKE $1
   `;
 
-  values.push(`%${search.trim()}%`);
-}
+    values.push(`%${search.trim()}%`);
+  }
 
   query += ` ORDER BY created_at DESC`;
 

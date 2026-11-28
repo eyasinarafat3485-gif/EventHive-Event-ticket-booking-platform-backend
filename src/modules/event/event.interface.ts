@@ -8,7 +8,6 @@ export interface ICreateEventPayload {
   total_seats: number;
   price: number;
 
-  // Temporary: JWT implement করার আগ পর্যন্ত
   organizer_id: number;
 }
 
