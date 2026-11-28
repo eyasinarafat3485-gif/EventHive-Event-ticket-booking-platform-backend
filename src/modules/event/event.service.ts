@@ -140,9 +140,33 @@ const updateEventIntoDB = async (
   return result;
 };
 
+const deleteEventIntoDB = async (
+  id: number,
+  organizerId: number,
+) => {
+  // Step 1: Validate event ID
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new AppError(400, "Invalid event ID");
+  }
+
+  // Step 2: Validate organizer ID
+  if (!Number.isInteger(organizerId) || organizerId <= 0) {
+    throw new AppError(401, "Authentication required");
+  }
+
+  // Step 3: Call repository
+  const result = await eventRepository.deleteEventIntoDB(
+    id,
+    organizerId,
+  );
+
+  return result;
+};
+
 export const eventService = {
   createEventIntoDB,
   getAllEventFromDB,
   getSingleEventFromDB,
   updateEventIntoDB,
+  deleteEventIntoDB,
 };

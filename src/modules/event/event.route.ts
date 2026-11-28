@@ -17,4 +17,7 @@ router.get("/:id", eventController.getSingleEvents);
 // single events update patch 
 router.patch("/:id",authenticate,authorize("organizer"),eventController.updateEvent,);
 
+// delete events
+router.delete("/:id", authenticate,authorize("organizer"), eventController.deleteEvent)
+
 export const eventRoute = router;
