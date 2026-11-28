@@ -2,9 +2,11 @@ import { AppError } from "../../utils/appError";
 import type { ICreateEventPayload } from "./event.interface";
 import { eventRepository } from "./event.repository";
 
-const createEventIntoDB = async (payload: ICreateEventPayload) => {
+const createEventIntoDB = async (
+  payload: ICreateEventPayload,
+  organizerId: number
+) => {
   const {
-    organizer_id,
     total_seats,
     price,
     date,
@@ -30,42 +32,38 @@ const createEventIntoDB = async (payload: ICreateEventPayload) => {
     throw new AppError(400, "All required fields must be provided");
   }
 
-  // 2. Validate organizer ID
-  if (!Number.isInteger(organizer_id) || organizer_id <= 0) {
-    throw new AppError(400, "Invalid organizer ID");
-  }
-
-  // 3. Validate total seats
+  // 2. Validate total seats
   if (!Number.isInteger(total_seats) || total_seats <= 0) {
     throw new AppError(400, "Total seats must be a positive integer");
   }
 
-  // 4. Validate price
+  // 3. Validate price
   if (!Number.isFinite(price) || price < 0) {
     throw new AppError(400, "Price must be a valid non-negative number");
   }
 
-  // 5. Validate date
+  // 4. Validate date
   const eventDate = new Date(date);
 
   if (Number.isNaN(eventDate.getTime())) {
     throw new AppError(400, "Invalid event date");
   }
 
-  // 6. Check organizer exists
-  const organizer = await eventRepository.findOrganizerById(organizer_id);
+  // 5. Check organizer exists
+  const organizer = await eventRepository.findOrganizerById(organizerId);
 
   if (!organizer) {
     throw new AppError(403, "Only organizers can create events");
   }
 
-  // 7. Prepare event data
+  // 6. Prepare event data
   const eventData = {
     ...payload,
+    organizer_id: organizerId,
     available_seats: total_seats,
   };
 
-  // 8. Insert event into database
+  // 7. Insert event into database
   const result = await eventRepository.createEventIntoDB(eventData);
 
   return result;
@@ -78,7 +76,22 @@ const getAllEventFromDB = async (search?: string) => {
   return result;
 };
 
+const getSingleEventFromDB = async (id: number) => {
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new AppError(400, "Invalid event ID");
+  }
+
+  const result = await eventRepository.getSingleEventFromDB(id);
+
+  if (!result) {
+    throw new AppError(404, "Event not found");
+  }
+
+  return result;
+};
+
 export const eventService = {
   createEventIntoDB,
   getAllEventFromDB,
+  getSingleEventFromDB,
 };

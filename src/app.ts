@@ -5,7 +5,7 @@ import express, {
 } from "express";
 import { authRouter } from "./modules/auth/auth.route";
 import { eventRoute } from "./modules/event/event.route";
-import { globalErrorHandler } from "./middlewares/error.middleware.js";
+import { globalErrorHandler } from "./middleware/error.middleware";
 const app: Application = express();
 const port = 5000;
 

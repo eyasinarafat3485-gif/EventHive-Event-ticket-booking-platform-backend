@@ -1,4 +1,3 @@
-
 export interface ICreateEventPayload {
   title: string;
   description: string;
@@ -7,10 +6,9 @@ export interface ICreateEventPayload {
   location: string;
   total_seats: number;
   price: number;
-
-  organizer_id: number;
 }
 
 export interface ICreateEventDBPayload extends ICreateEventPayload {
+  organizer_id: number;
   available_seats: number;
 }
