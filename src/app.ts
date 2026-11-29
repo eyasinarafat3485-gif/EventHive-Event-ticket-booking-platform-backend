@@ -6,6 +6,7 @@ import express, {
 import { authRouter } from "./modules/auth/auth.route";
 import { eventRoute } from "./modules/event/event.route";
 import { globalErrorHandler } from "./middleware/error.middleware";
+import { bookingRoute } from "./modules/booking/booking.route";
 const app: Application = express();
 const port = 5000;
 
@@ -24,6 +25,9 @@ app.use("/api/v1/auth", authRouter);
 // events
 app.use("/api/v1/events", eventRoute);
 
+// bookings
+app.use("/api/v1/bookings", bookingRoute)
+
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({
@@ -32,6 +36,7 @@ app.get("/", (req: Request, res: Response) => {
     author: "Eyasin",
   });
 });
+
 
 // Global Error Handler (Always keep it after all routes)
 app.use(globalErrorHandler);
