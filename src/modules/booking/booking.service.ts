@@ -28,6 +28,31 @@ const createBookingIntoDB = async (
   return result;
 };
 
+const getMyBookings = async (userId: number) => {
+  const result =
+    await bookingRepository.getMyBookingsFromDB(userId);
+
+  return result;
+};
+
+const cancelBooking = async (
+  bookingId: number,
+  attendeeId: number,
+) => {
+  // Step 1: Validate booking ID
+  if (!Number.isInteger(bookingId) || bookingId <= 0) {
+    throw new AppError(400, "Invalid booking ID");
+  }
+
+  // Step 2: Call repository
+  const result = await bookingRepository.cancelBookingFromDB(
+    bookingId,
+    attendeeId,
+  );
+
+  return result;
+};
+
 export const bookingService = {
-  createBookingIntoDB,
+  createBookingIntoDB, getMyBookings, cancelBooking
 };
