@@ -21,7 +21,6 @@ const signupUser = async (
   }
 };
 
-// Login controller
 const loginUser = async (
   req: Request,
   res: Response,

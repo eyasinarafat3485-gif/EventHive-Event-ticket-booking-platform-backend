@@ -17,7 +17,7 @@ const signupUserIntoDB = async (payload: ISignupPayload) => {
   return result.rows[0];
 };
 
-// Find user by email for login
+// Find user
 const findUserByEmail = async (email: string) => {
   const result = await pool.query(
     `
