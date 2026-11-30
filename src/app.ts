@@ -13,21 +13,19 @@ const port = 5000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use('/user/:id', (req, res, next) => {
-  console.log('Method -> URL -> Time:', req.method, req.url, Date.now());
+app.use("/user/:id", (req, res, next) => {
+  console.log("Method -> URL -> Time:", req.method, req.url, Date.now());
   next();
 });
 
-
-// Auth routes
+// auth
 app.use("/api/v1/auth", authRouter);
 
 // events
 app.use("/api/v1/events", eventRoute);
 
 // bookings
-app.use("/api/v1/bookings", bookingRoute)
-
+app.use("/api/v1/bookings", bookingRoute);
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({
@@ -36,7 +34,6 @@ app.get("/", (req: Request, res: Response) => {
     author: "Eyasin",
   });
 });
-
 
 // Global Error Handler
 app.use(globalErrorHandler);
