@@ -1,25 +1,24 @@
-
 import type { RequestHandler } from "express";
 import jwt from "jsonwebtoken";
 
 import { AppError } from "../utils/appError.js";
 
 export const authenticate: RequestHandler = (req, res, next) => {
-  // 1. Get Authorization header
+  // Authorization header
   const authHeader = req.headers.authorization;
 
   if (!authHeader) {
     return next(new AppError(401, "Authentication token is required"));
   }
 
-  // 2. Support both Bearer token and Raw token
+  // Bearer & Raw token
   const token = authHeader.replace(/^Bearer\s+/i, "").trim();
 
   if (!token) {
     return next(new AppError(401, "Authentication token is required"));
   }
 
-  // 3. Check JWT secret
+  // Check JWT secret
   const jwtSecret = process.env.JWT_SECRET;
 
   if (!jwtSecret) {
@@ -27,10 +26,10 @@ export const authenticate: RequestHandler = (req, res, next) => {
   }
 
   try {
-    // 4. Verify JWT token
+    // Verify JWT token
     const decoded = jwt.verify(token, jwtSecret);
 
-    // 5. Validate JWT payload
+    // Validate JWT payload
     if (
       typeof decoded !== "object" ||
       decoded === null ||
@@ -42,13 +41,13 @@ export const authenticate: RequestHandler = (req, res, next) => {
       return next(new AppError(401, "Invalid authentication token"));
     }
 
-    // 6. Attach user information to request
+    // user information to request
     req.user = {
       id: decoded.id,
       role: decoded.role,
     };
 
-    // 7. Continue to next middleware/controller
+    // next middleware
     next();
   } catch {
     return next(new AppError(401, "Invalid or expired authentication token"));
