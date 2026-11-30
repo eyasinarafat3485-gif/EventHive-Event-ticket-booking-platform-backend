@@ -38,7 +38,7 @@ app.get("/", (req: Request, res: Response) => {
 });
 
 
-// Global Error Handler (Always keep it after all routes)
+// Global Error Handler
 app.use(globalErrorHandler);
 
 export default app;
