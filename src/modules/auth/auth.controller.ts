@@ -3,7 +3,6 @@ import type { Request, Response, NextFunction } from "express";
 
 import { authService } from "./auth.service.js";
 
-// Signup controller
 const signupUser = async (
   req: Request,
   res: Response,

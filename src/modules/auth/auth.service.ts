@@ -1,4 +1,3 @@
-
 import bcrypt from "bcrypt";
 import jwt, { type SignOptions } from "jsonwebtoken";
 
@@ -35,14 +34,14 @@ const signupUserIntoDB = async (payload: ISignupPayload) => {
   const name = payload.name.trim();
   const email = payload.email.trim().toLowerCase();
 
-  // Validate email format
+  // Validate email
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (!emailRegex.test(email)) {
     throw new AppError(400, "Invalid email format");
   }
 
-  // Set default role
+  // default role
   const role = payload.role ?? "attendee";
 
   // Validate role
@@ -72,10 +71,8 @@ const signupUserIntoDB = async (payload: ISignupPayload) => {
   }
 };
 
-
 // Login user
 const loginUser = async (payload: ILoginPayload) => {
-
   // Validate payload
   if (!payload || typeof payload !== "object") {
     throw new AppError(400, "Email and password are required");
@@ -148,7 +145,6 @@ const loginUser = async (payload: ILoginPayload) => {
     },
   };
 };
-
 
 export const authService = {
   signupUserIntoDB,
