@@ -5,7 +5,7 @@ import type {
   IUpdateEventPayload,
 } from "./event.interface";
 
-// Check organizer exists
+// check organizer 
 const findOrganizerById = async (organizer_id: number) => {
   const result = await pool.query(
     `SELECT id, role FROM users WHERE id = $1 AND role = $2`,
@@ -113,7 +113,6 @@ const updateEventIntoDB = async (
   try {
     await client.query("BEGIN");
 
-    // Step 1: Find event and lock the row
     const eventResult = await client.query(
       `SELECT * FROM events WHERE id = $1 FOR UPDATE`,
       [id],
@@ -125,12 +124,10 @@ const updateEventIntoDB = async (
 
     const event = eventResult.rows[0];
 
-    // Step 2: Check event ownership
     if (event.organizer_id !== organizerId) {
       throw new AppError(403, "You cannot update this event");
     }
 
-    // Step 3: Check confirmed bookings
     let availableSeats = event.available_seats;
 
     if (payload.total_seats !== undefined) {
@@ -153,7 +150,6 @@ const updateEventIntoDB = async (
       availableSeats = payload.total_seats - confirmedBookings;
     }
 
-    // Step 4: Prepare update fields
     const updatePayload = { ...payload };
 
     if (payload.total_seats !== undefined) {
@@ -172,7 +168,6 @@ const updateEventIntoDB = async (
 
     values.push(id);
 
-    // Step 5: Update event
     const updateResult = await client.query(
       `UPDATE events
        SET ${setQuery}, updated_at = NOW()
@@ -201,7 +196,6 @@ const deleteEventIntoDB = async (
   try {
     await client.query("BEGIN");
 
-    // Step 1: Find event and lock the row
     const eventResult = await client.query(
       `SELECT * FROM events WHERE id = $1 FOR UPDATE`,
       [id],
@@ -213,12 +207,10 @@ const deleteEventIntoDB = async (
 
     const event = eventResult.rows[0];
 
-    // Step 2: Check event ownership
     if (event.organizer_id !== organizerId) {
       throw new AppError(403, "You cannot delete this event");
     }
 
-    // Step 3: Check confirmed bookings
     const bookingResult = await client.query(
       `SELECT COUNT(*)::int AS confirmed_count
        FROM bookings
@@ -235,7 +227,6 @@ const deleteEventIntoDB = async (
       );
     }
 
-    // Step 4: Delete event
     await client.query(
       `DELETE FROM events WHERE id = $1`,
       [id],

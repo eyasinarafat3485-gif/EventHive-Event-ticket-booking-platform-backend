@@ -18,13 +18,8 @@ app.use("/user/:id", (req, res, next) => {
   next();
 });
 
-// auth
 app.use("/api/v1/auth", authRouter);
-
-// events
 app.use("/api/v1/events", eventRoute);
-
-// bookings
 app.use("/api/v1/bookings", bookingRoute);
 
 app.get("/", (req: Request, res: Response) => {
@@ -35,7 +30,6 @@ app.get("/", (req: Request, res: Response) => {
   });
 });
 
-// Global Error Handler
 app.use(globalErrorHandler);
 
 export default app;

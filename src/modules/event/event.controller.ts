@@ -126,5 +126,5 @@ export const eventController = {
   getAllEvents,
   getSingleEvents,
   updateEvent,
-  deleteEvent
+  deleteEvent,
 };

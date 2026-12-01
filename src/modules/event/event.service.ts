@@ -12,7 +12,6 @@ const createEventIntoDB = async (
   const { total_seats, price, date, title, description, category, location } =
     payload;
 
-  // Required fields validation
   if (
     typeof title !== "string" ||
     !title.trim() ||
@@ -28,44 +27,37 @@ const createEventIntoDB = async (
     throw new AppError(400, "All required fields must be provided");
   }
 
-  // Validate total seats
   if (!Number.isInteger(total_seats) || total_seats <= 0) {
     throw new AppError(400, "Total seats must be a positive integer");
   }
 
-  // Validate price
   if (!Number.isFinite(price) || price < 0) {
     throw new AppError(400, "Price must be a valid non-negative number");
   }
 
-  // Validate date
   const eventDate = new Date(date);
 
   if (Number.isNaN(eventDate.getTime())) {
     throw new AppError(400, "Invalid event date");
   }
 
-  // Check organizer exists
   const organizer = await eventRepository.findOrganizerById(organizerId);
 
   if (!organizer) {
     throw new AppError(403, "Only organizers can create events");
   }
 
-  // Prepare event data
   const eventData = {
     ...payload,
     organizer_id: organizerId,
     available_seats: total_seats,
   };
 
-  // Insert event into database
   const result = await eventRepository.createEventIntoDB(eventData);
 
   return result;
 };
 
-// get all events & optional search
 const getAllEventFromDB = async (search?: string) => {
   const result = await eventRepository.getAllEventFromDB(search);
 
@@ -140,25 +132,16 @@ const updateEventIntoDB = async (
   return result;
 };
 
-const deleteEventIntoDB = async (
-  id: number,
-  organizerId: number,
-) => {
-  // Step 1: Validate event ID
+const deleteEventIntoDB = async (id: number, organizerId: number) => {
   if (!Number.isInteger(id) || id <= 0) {
     throw new AppError(400, "Invalid event ID");
   }
 
-  // Step 2: Validate organizer ID
   if (!Number.isInteger(organizerId) || organizerId <= 0) {
     throw new AppError(401, "Authentication required");
   }
 
-  // Step 3: Call repository
-  const result = await eventRepository.deleteEventIntoDB(
-    id,
-    organizerId,
-  );
+  const result = await eventRepository.deleteEventIntoDB(id, organizerId);
 
   return result;
 };
