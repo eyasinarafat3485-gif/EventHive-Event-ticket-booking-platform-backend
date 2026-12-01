@@ -61,7 +61,7 @@ const createEventIntoDB = async (payload: ICreateEventDBPayload) => {
   return result.rows[0];
 };
 
-// Get all events
+// get all events
 const getAllEventFromDB = async (search?: string) => {
   let query = `
     SELECT * FROM events
