@@ -26,10 +26,10 @@ export const authenticate: RequestHandler = (req, res, next) => {
   }
 
   try {
-    // Verify JWT token
+    // Verify token
     const decoded = jwt.verify(token, jwtSecret);
 
-    // Validate JWT payload
+    // Validate payload
     if (
       typeof decoded !== "object" ||
       decoded === null ||
@@ -41,13 +41,12 @@ export const authenticate: RequestHandler = (req, res, next) => {
       return next(new AppError(401, "Invalid authentication token"));
     }
 
-    // user information to request
+    // user info to request
     req.user = {
       id: decoded.id,
       role: decoded.role,
     };
 
-    // next middleware
     next();
   } catch {
     return next(new AppError(401, "Invalid or expired authentication token"));
