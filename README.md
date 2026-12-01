@@ -5,9 +5,8 @@ A RESTful backend API for managing community events and ticket bookings. Users c
 
 ## Live Project
 
-- **Live Application:** https://event-hive-six-swart.vercel.app/
+- **Live Backend URL:** https://event-hive-six-swart.vercel.app/
 - **GitHub Repository:** https://github.com/eyasinarafat3485-gif/EventHive-Event-ticket-booking-platform-backend
-- **Backend API URL:** [ADD YOUR BACKEND DEPLOYMENT URL]
 
 ## Features
 
