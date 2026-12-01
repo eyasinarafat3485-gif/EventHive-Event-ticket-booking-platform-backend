@@ -15,7 +15,7 @@ const findOrganizerById = async (organizer_id: number) => {
   return result.rows[0];
 };
 
-// Create Event
+// create event
 const createEventIntoDB = async (payload: ICreateEventDBPayload) => {
   const {
     title,

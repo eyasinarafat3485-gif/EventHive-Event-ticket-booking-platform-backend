@@ -12,7 +12,7 @@ const createEventIntoDB = async (
   const { total_seats, price, date, title, description, category, location } =
     payload;
 
-  // 1. Required fields validation
+  // Required fields validation
   if (
     typeof title !== "string" ||
     !title.trim() ||
@@ -28,38 +28,38 @@ const createEventIntoDB = async (
     throw new AppError(400, "All required fields must be provided");
   }
 
-  // 2. Validate total seats
+  // Validate total seats
   if (!Number.isInteger(total_seats) || total_seats <= 0) {
     throw new AppError(400, "Total seats must be a positive integer");
   }
 
-  // 3. Validate price
+  // Validate price
   if (!Number.isFinite(price) || price < 0) {
     throw new AppError(400, "Price must be a valid non-negative number");
   }
 
-  // 4. Validate date
+  // Validate date
   const eventDate = new Date(date);
 
   if (Number.isNaN(eventDate.getTime())) {
     throw new AppError(400, "Invalid event date");
   }
 
-  // 5. Check organizer exists
+  // Check organizer exists
   const organizer = await eventRepository.findOrganizerById(organizerId);
 
   if (!organizer) {
     throw new AppError(403, "Only organizers can create events");
   }
 
-  // 6. Prepare event data
+  // Prepare event data
   const eventData = {
     ...payload,
     organizer_id: organizerId,
     available_seats: total_seats,
   };
 
-  // 7. Insert event into database
+  // Insert event into database
   const result = await eventRepository.createEventIntoDB(eventData);
 
   return result;

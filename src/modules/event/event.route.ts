@@ -8,16 +8,16 @@ const router = Router();
 // create events 
 router.post("/",authenticate, authorize("organizer"),eventController.createEvent);
 
-// get all events route
+// get all events
 router.get("/", eventController.getAllEvents);
 
-// Single events get
+// single event get
 router.get("/:id", eventController.getSingleEvents);
 
-// single events update patch 
+// single event update patch 
 router.patch("/:id",authenticate,authorize("organizer"),eventController.updateEvent,);
 
-// delete events
+// delete event
 router.delete("/:id", authenticate,authorize("organizer"), eventController.deleteEvent)
 
 export const eventRoute = router;
