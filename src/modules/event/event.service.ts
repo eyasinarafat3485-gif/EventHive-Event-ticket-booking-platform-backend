@@ -65,7 +65,7 @@ const createEventIntoDB = async (
   return result;
 };
 
-// Get all events with optional search
+// get all events & optional search
 const getAllEventFromDB = async (search?: string) => {
   const result = await eventRepository.getAllEventFromDB(search);
 
