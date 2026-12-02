@@ -8,7 +8,6 @@ import { eventRoute } from "./modules/event/event.route";
 import { globalErrorHandler } from "./middleware/error.middleware";
 import { bookingRoute } from "./modules/booking/booking.route";
 const app: Application = express();
-const port = 5000;
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

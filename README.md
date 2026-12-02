@@ -200,9 +200,9 @@ The API also accepts a raw JWT token without the `Bearer` prefix.
 
 ## Technical Interview Video
 
-**Video Link:** [ADD YOUR GOOGLE DRIVE OR YOUTUBE VIDEO LINK]
+**Video Link:** https://drive.google.com/file/d/1r0jXcoFLC-3J5v1eicGpVpxbjf1ZeGkv/view
 
-The video covers two technical questions from the assignment requirements.
+The video covers two technical questions(JWT Authentication Flow & Role-Based Authorization) from the assignment requirements.
 
 ## Author
 
